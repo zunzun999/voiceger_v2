@@ -325,51 +325,31 @@ def set_background_image():
             with open(background_image_path, "rb") as image_file:
                 encoded_string = base64.b64encode(image_file.read()).decode()
             
-            # 创建CSS样式
+            # Keep the active Streamlit theme intact and render the character as
+            # a non-interactive watermark. Overriding widget background colours
+            # here makes text unreadable when Streamlit is using its dark theme.
             background_css = f"""
             <style>
-            .stApp {{
+            [data-testid="stAppViewContainer"] {{
+                isolation: isolate;
+            }}
+
+            [data-testid="stAppViewContainer"]::before {{
+                content: "";
+                position: fixed;
+                inset: 0;
                 background-image: url("data:image/png;base64,{encoded_string}");
                 background-size: 400px auto;
                 background-repeat: no-repeat;
                 background-position: center center;
-                background-attachment: fixed;
-                background-color: rgba(255, 255, 255, 0.6);
-                background-blend-mode: overlay;
+                opacity: 0.12;
+                pointer-events: none;
+                z-index: 0;
             }}
-            
-            /* 确保内容区域有足够的不透明度 */
-            .main .block-container {{
-                background-color: rgba(255, 255, 255, 0.6);
-                border-radius: 10px;
-                padding: 2rem;
-                margin-top: 1rem;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            }}
-            
-            /* 调整侧边栏背景 */
-            .sidebar .sidebar-content {{
-                background-color: rgba(255, 255, 255, 0.6);
-            }}
-            
-            /* 确保标题区域可读性 */
-            h1, h2, h3, h4, h5, h6 {{
-                background-color: rgba(255, 255, 255, 0.75);
-                padding: 0.5rem;
-                border-radius: 5px;
-                margin-bottom: 1rem;
-            }}
-            
-            /* 调整输入框和按钮的可读性 */
-            .stTextInput > div > div > input,
-            .stTextArea > div > div > textarea,
-            .stSelectbox > div > div > select {{
-                background-color: rgba(255, 255, 255, 0.75) !important;
-            }}
-            
-            /* 信息框样式调整 */
-            .stSuccess, .stInfo, .stWarning, .stError {{
-                background-color: rgba(255, 255, 255, 0.6) !important;
+
+            [data-testid="stMain"] {{
+                position: relative;
+                z-index: 1;
             }}
             </style>
             """
@@ -379,26 +359,8 @@ def set_background_image():
             
         except Exception as e:
             print(f"Error loading background image: {e}")
-            # 如果图片加载失败，使用纯色背景
-            fallback_css = """
-            <style>
-            .stApp {
-                background-color: #f0f8ff;
-            }
-            </style>
-            """
-            st.markdown(fallback_css, unsafe_allow_html=True)
     else:
         print(f"Background image not found at: {background_image_path}")
-        # 使用默认的浅色背景
-        fallback_css = """
-        <style>
-        .stApp {
-            background-color: #f0f8ff;
-        }
-        </style>
-        """
-        st.markdown(fallback_css, unsafe_allow_html=True)
 
 # ====== 作业文件夹设置 ======
 def get_work_directory():
@@ -1214,4 +1176,3 @@ st.markdown(
     "</p>",
     unsafe_allow_html=True
 )
-
