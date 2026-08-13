@@ -61,6 +61,7 @@ import tkinter as tk
 from tkinter import filedialog
 import threading
 from pathlib import Path
+from platformdirs import user_data_dir
 
 import time
 import uuid
@@ -402,8 +403,8 @@ def set_background_image():
 # ====== 作业文件夹设置 ======
 def get_work_directory():
     """获取或创建用户作业文件夹"""
-    # 使用 AppData\Local\voiceger 作为作业文件夹
-    work_dir = os.path.join(os.getenv('LOCALAPPDATA'), 'voiceger')
+    # Resolve a writable per-user directory on Windows, macOS, and Linux.
+    work_dir = user_data_dir("Voiceger", appauthor=False)
     
     # 创建必要的子目录
     subdirs = ['temp', 'output', 'cache']
